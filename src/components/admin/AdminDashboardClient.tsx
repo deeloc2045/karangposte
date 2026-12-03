@@ -22,6 +22,7 @@ import {
   REQUEST_STATUS_META,
 } from "@/lib/constants";
 import { createClient } from "@/lib/supabase/client";
+import { Emblem } from "@/components/Emblem";
 import type {
   CivilStatusRequest,
   DioytouPost,
@@ -201,16 +202,19 @@ export function AdminDashboardClient({
     <div className="mx-auto max-w-7xl space-y-8 px-4 py-10 sm:px-6 lg:px-8">
       {/* Header Admin */}
       <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-        <div>
-          <span className="inline-block rounded-full bg-[#0B5D3B]/10 px-2.5 py-0.5 text-xs font-bold uppercase text-[#0B5D3B]">
-            Rôle : {profile.role}
-          </span>
-          <h1 className="mt-1 text-2xl font-extrabold text-slate-900">
-            Tableau de Bord Administrateur
-          </h1>
-          <p className="text-xs text-slate-500">
-            Connecté en tant que {profile.full_name || profile.email}
-          </p>
+        <div className="flex items-center gap-4">
+          <Emblem className="h-12 w-12 shrink-0" />
+          <div>
+            <span className="inline-block rounded-full bg-[#2F6F1E]/10 px-2.5 py-0.5 text-xs font-bold uppercase text-[#2F6F1E]">
+              Rôle : {profile.role}
+            </span>
+            <h1 className="mt-1 text-2xl font-extrabold text-slate-900">
+              Tableau de Bord Administrateur
+            </h1>
+            <p className="text-xs text-slate-500">
+              Connecté en tant que {profile.full_name || profile.email}
+            </p>
+          </div>
         </div>
 
         <button

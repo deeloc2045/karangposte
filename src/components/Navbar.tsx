@@ -58,7 +58,7 @@ export function Navbar() {
       {/* Navigation principale */}
       <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6 lg:px-8">
         <Link href="/" className="flex items-center gap-3 group">
-          <Emblem className="h-11 w-11 shrink-0 transition-transform group-hover:scale-105" />
+          <Emblem className="h-12 w-12 sm:h-14 sm:w-14 shrink-0 ring-2 ring-[#FF77CE]/40 transition-transform group-hover:scale-105" />
           <div>
             <p className="text-base font-bold leading-tight text-[#2F6F1E] sm:text-lg">
               Mairie de Karang Poste

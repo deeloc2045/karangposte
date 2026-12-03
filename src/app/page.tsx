@@ -15,6 +15,7 @@ import {
   Calendar,
 } from "lucide-react";
 import { getPublishedNews } from "@/lib/data";
+import { Emblem } from "@/components/Emblem";
 import {
   EMERGENCY_NUMBERS,
   MUNICIPALITY_INFO,
@@ -41,9 +42,12 @@ export default async function HomePage() {
         <div className="relative mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-24 lg:px-8">
           <div className="grid items-center gap-12 lg:grid-cols-12">
             <div className="space-y-6 lg:col-span-7">
-              <div className="inline-flex items-center gap-2 rounded-full border border-[#FF77CE]/40 bg-white/10 px-3.5 py-1.5 text-xs font-semibold tracking-wide text-[#FFD15C] backdrop-blur">
-                <MapPin className="h-3.5 w-3.5 text-[#FF77CE]" />
-                Portail Officiel • Région de Fatick • Sénégal
+              <div className="flex items-center gap-4">
+                <Emblem className="h-16 w-16 sm:h-20 sm:w-20 shrink-0 shadow-lg ring-2 ring-[#FFD15C]/60" />
+                <div className="inline-flex items-center gap-2 rounded-full border border-[#FF77CE]/40 bg-white/10 px-3.5 py-1.5 text-xs font-semibold tracking-wide text-[#FFD15C] backdrop-blur">
+                  <MapPin className="h-3.5 w-3.5 text-[#FF77CE]" />
+                  Portail Officiel • Région de Fatick • Sénégal
+                </div>
               </div>
 
               <h1 className="text-3xl font-extrabold tracking-tight sm:text-5xl lg:leading-[1.12]">
