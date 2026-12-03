@@ -1,4 +1,5 @@
 import React from "react";
+import Image from "next/image";
 import Link from "next/link";
 import {
   FileText,
@@ -207,9 +208,20 @@ export default async function HomePage() {
             <p className="text-slate-600 leading-relaxed">
               &laquo; {mayor.quote} &raquo;
             </p>
-            <div className="pt-2">
-              <p className="font-bold text-[#2F6F1E]">{mayor.author}</p>
-              <p className="text-xs text-slate-500">{mayor.subtitle}</p>
+            <div className="flex items-center gap-4 pt-2">
+              {mayor.photo_url && (
+                <Image
+                  src={mayor.photo_url}
+                  alt={mayor.author}
+                  width={72}
+                  height={72}
+                  className="h-18 w-18 shrink-0 rounded-2xl object-cover border-2 border-[#FFD15C] shadow-sm"
+                />
+              )}
+              <div>
+                <p className="font-bold text-[#2F6F1E]">{mayor.author}</p>
+                <p className="text-xs text-slate-500">{mayor.subtitle}</p>
+              </div>
             </div>
           </div>
 

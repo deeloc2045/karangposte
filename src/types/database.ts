@@ -126,6 +126,7 @@ export interface MayorMessageSettings {
   quote: string;
   author: string;
   subtitle: string;
+  photo_url?: string | null;
 }
 
 export interface KeyFigureItem {

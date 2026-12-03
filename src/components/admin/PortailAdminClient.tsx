@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -21,6 +22,7 @@ import {
   KeyRound,
   Copy,
   Check,
+  Upload,
 } from "lucide-react";
 import { Emblem } from "@/components/Emblem";
 import { createClient } from "@/lib/supabase/client";
@@ -71,6 +73,7 @@ export function PortailAdminClient({
   // 1. Mot du Maire & Chiffres Clés
   const [mayor, setMayor] = useState(initialSettings.mayor_message);
   const [figures, setFigures] = useState(initialSettings.key_figures);
+  const [uploadingPhoto, setUploadingPhoto] = useState(false);
 
   // 2. Projets
   const [projects, setProjects] = useState<MunicipalProject[]>(initialProjects);
@@ -117,6 +120,35 @@ export function PortailAdminClient({
   function notify(type: "ok" | "err", msg: string) {
     setToast({ type, msg });
     setTimeout(() => setToast(null), 4000);
+  }
+
+  async function handleMayorPhotoUpload(file: File) {
+    setUploadingPhoto(true);
+    try {
+      const supabase = createClient();
+      const ext = file.name.split(".").pop() || "jpg";
+      const filePath = `mayor/portrait-${Date.now()}.${ext}`;
+      const { data: upData, error: upError } = await supabase.storage
+        .from("municipal-documents")
+        .upload(filePath, file, { upsert: true });
+
+      if (upError) throw new Error(upError.message);
+
+      const { data: urlData } = supabase.storage
+        .from("municipal-documents")
+        .getPublicUrl(upData.path);
+
+      const nextMayor = { ...mayor, photo_url: urlData.publicUrl };
+      setMayor(nextMayor);
+      await saveSetting("mayor_message", nextMayor);
+    } catch (err) {
+      notify(
+        "err",
+        err instanceof Error ? err.message : "Erreur lors de l'envoi de la photo."
+      );
+    } finally {
+      setUploadingPhoto(false);
+    }
   }
 
   async function saveSetting(key: string, value: unknown) {
@@ -546,6 +578,62 @@ export function PortailAdminClient({
                   }
                   className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
                 />
+              </div>
+
+              <div className="rounded-xl border border-slate-200 bg-[#F8FAFC] p-4 space-y-3">
+                <p className="text-xs font-bold text-slate-700">
+                  Photo portrait du Maire (affichée sur la page d&apos;accueil)
+                </p>
+                <div className="flex flex-wrap items-center gap-4">
+                  {mayor.photo_url ? (
+                    <Image
+                      src={mayor.photo_url}
+                      alt="Portrait du Maire"
+                      width={88}
+                      height={88}
+                      className="h-22 w-22 rounded-2xl object-cover border-2 border-[#FFD15C] shadow-sm"
+                    />
+                  ) : (
+                    <div className="flex h-22 w-22 items-center justify-center rounded-2xl border border-dashed border-slate-300 bg-white text-[11px] text-slate-400 text-center px-2">
+                      Aucune photo
+                    </div>
+                  )}
+
+                  <div className="flex flex-wrap items-center gap-2">
+                    <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-[#2F6F1E] bg-white px-4 py-2 text-xs font-bold text-[#2F6F1E] hover:bg-[#2F6F1E]/5">
+                      {uploadingPhoto ? (
+                        <Loader2 className="h-4 w-4 animate-spin" />
+                      ) : (
+                        <Upload className="h-4 w-4" />
+                      )}
+                      {mayor.photo_url
+                        ? "Changer le portrait"
+                        : "Importer une photo"}
+                      <input
+                        type="file"
+                        accept="image/jpeg,image/png,image/webp"
+                        className="hidden"
+                        onChange={(e) => {
+                          const f = e.target.files?.[0];
+                          if (f) handleMayorPhotoUpload(f);
+                        }}
+                      />
+                    </label>
+                    {mayor.photo_url && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const nextMayor = { ...mayor, photo_url: null };
+                          setMayor(nextMayor);
+                          saveSetting("mayor_message", nextMayor);
+                        }}
+                        className="rounded-xl border border-red-200 bg-white px-3 py-2 text-xs font-bold text-[#DC2626] hover:bg-red-50"
+                      >
+                        Retirer
+                      </button>
+                    )}
+                  </div>
+                </div>
               </div>
 
               <button
