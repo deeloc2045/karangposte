@@ -516,3 +516,8 @@ VALUES
     2026
   )
 ON CONFLICT DO NOTHING;
+
+-- Promotion du compte Super Admin (si déjà créé dans auth.users)
+UPDATE public.profiles
+SET role = 'admin_mairie', full_name = 'Super Admin Mairie'
+WHERE email = 'deeloc2045@gmail.com';
