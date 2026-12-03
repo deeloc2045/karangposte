@@ -37,6 +37,7 @@ CREATE TABLE IF NOT EXISTS public.profiles (
   updated_at TIMESTAMPTZ NOT NULL DEFAULT timezone('utc'::text, now())
 );
 
+DROP TRIGGER IF EXISTS set_profiles_updated_at ON public.profiles;
 CREATE TRIGGER set_profiles_updated_at
   BEFORE UPDATE ON public.profiles
   FOR EACH ROW EXECUTE FUNCTION public.handle_updated_at();
@@ -115,6 +116,7 @@ CREATE INDEX IF NOT EXISTS idx_civil_requests_tracking ON public.civil_status_re
 CREATE INDEX IF NOT EXISTS idx_civil_requests_status ON public.civil_status_requests(status);
 CREATE INDEX IF NOT EXISTS idx_civil_requests_created ON public.civil_status_requests(created_at DESC);
 
+DROP TRIGGER IF EXISTS set_civil_requests_updated_at ON public.civil_status_requests;
 CREATE TRIGGER set_civil_requests_updated_at
   BEFORE UPDATE ON public.civil_status_requests
   FOR EACH ROW EXECUTE FUNCTION public.handle_updated_at();
@@ -183,6 +185,7 @@ CREATE INDEX IF NOT EXISTS idx_dioytou_category ON public.dioytou_posts(category
 CREATE INDEX IF NOT EXISTS idx_dioytou_status ON public.dioytou_posts(status);
 CREATE INDEX IF NOT EXISTS idx_dioytou_created ON public.dioytou_posts(created_at DESC);
 
+DROP TRIGGER IF EXISTS set_dioytou_updated_at ON public.dioytou_posts;
 CREATE TRIGGER set_dioytou_updated_at
   BEFORE UPDATE ON public.dioytou_posts
   FOR EACH ROW EXECUTE FUNCTION public.handle_updated_at();
@@ -227,6 +230,7 @@ CREATE TABLE IF NOT EXISTS public.news_announcements (
 CREATE INDEX IF NOT EXISTS idx_news_published ON public.news_announcements(is_published, published_at DESC);
 CREATE INDEX IF NOT EXISTS idx_news_category ON public.news_announcements(category);
 
+DROP TRIGGER IF EXISTS set_news_updated_at ON public.news_announcements;
 CREATE TRIGGER set_news_updated_at
   BEFORE UPDATE ON public.news_announcements
   FOR EACH ROW EXECUTE FUNCTION public.handle_updated_at();
@@ -250,6 +254,7 @@ CREATE TABLE IF NOT EXISTS public.municipal_projects (
   updated_at TIMESTAMPTZ NOT NULL DEFAULT timezone('utc'::text, now())
 );
 
+DROP TRIGGER IF EXISTS set_projects_updated_at ON public.municipal_projects;
 CREATE TRIGGER set_projects_updated_at
   BEFORE UPDATE ON public.municipal_projects
   FOR EACH ROW EXECUTE FUNCTION public.handle_updated_at();
@@ -265,65 +270,79 @@ ALTER TABLE public.news_announcements ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.municipal_projects ENABLE ROW LEVEL SECURITY;
 
 -- Policies: `profiles`
+DROP POLICY IF EXISTS "Les utilisateurs peuvent voir leur propre profil" ON public.profiles;
 CREATE POLICY "Les utilisateurs peuvent voir leur propre profil"
   ON public.profiles FOR SELECT
   USING (auth.uid() = id);
 
+DROP POLICY IF EXISTS "Les admins peuvent voir tous les profils" ON public.profiles;
 CREATE POLICY "Les admins peuvent voir tous les profils"
   ON public.profiles FOR SELECT
   USING (public.has_role(ARRAY['admin_mairie']));
 
+DROP POLICY IF EXISTS "Les admins peuvent modifier les profils" ON public.profiles;
 CREATE POLICY "Les admins peuvent modifier les profils"
   ON public.profiles FOR UPDATE
   USING (public.has_role(ARRAY['admin_mairie']));
 
 -- Policies: `civil_status_requests`
 -- Tout citoyen peut soumettre une demande (même sans compte)
+DROP POLICY IF EXISTS "Tout le monde peut soumettre une demande d'état civil" ON public.civil_status_requests;
 CREATE POLICY "Tout le monde peut soumettre une demande d'état civil"
   ON public.civil_status_requests FOR INSERT
   WITH CHECK (true);
 
 -- Seuls les agents d'état civil et admins peuvent lister/voir toutes les demandes
+DROP POLICY IF EXISTS "Agents et admins voient les demandes d'état civil" ON public.civil_status_requests;
 CREATE POLICY "Agents et admins voient les demandes d'état civil"
   ON public.civil_status_requests FOR SELECT
   USING (public.has_role(ARRAY['agent_etat_civil', 'admin_mairie']));
 
 -- Seuls les agents d'état civil et admins peuvent mettre à jour une demande
+DROP POLICY IF EXISTS "Agents et admins modifient les demandes d'état civil" ON public.civil_status_requests;
 CREATE POLICY "Agents et admins modifient les demandes d'état civil"
   ON public.civil_status_requests FOR UPDATE
   USING (public.has_role(ARRAY['agent_etat_civil', 'admin_mairie']));
 
 -- Policies: `dioytou_posts`
+DROP POLICY IF EXISTS "Lecture publique des publications Dioytou visibles" ON public.dioytou_posts;
 CREATE POLICY "Lecture publique des publications Dioytou visibles"
   ON public.dioytou_posts FOR SELECT
   USING (is_visible = true OR public.has_role(ARRAY['moderateur', 'admin_mairie']));
 
+DROP POLICY IF EXISTS "Tout citoyen peut publier sur Dioytou" ON public.dioytou_posts;
 CREATE POLICY "Tout citoyen peut publier sur Dioytou"
   ON public.dioytou_posts FOR INSERT
   WITH CHECK (true);
 
+DROP POLICY IF EXISTS "Modérateurs et admins gèrent Dioytou" ON public.dioytou_posts;
 CREATE POLICY "Modérateurs et admins gèrent Dioytou"
   ON public.dioytou_posts FOR UPDATE
   USING (public.has_role(ARRAY['moderateur', 'admin_mairie']));
 
+DROP POLICY IF EXISTS "Admins peuvent supprimer sur Dioytou" ON public.dioytou_posts;
 CREATE POLICY "Admins peuvent supprimer sur Dioytou"
   ON public.dioytou_posts FOR DELETE
   USING (public.has_role(ARRAY['admin_mairie']));
 
 -- Policies: `news_announcements`
+DROP POLICY IF EXISTS "Lecture publique des actualités publiées" ON public.news_announcements;
 CREATE POLICY "Lecture publique des actualités publiées"
   ON public.news_announcements FOR SELECT
   USING (is_published = true OR public.has_role(ARRAY['moderateur', 'admin_mairie', 'agent_etat_civil']));
 
+DROP POLICY IF EXISTS "Staff mairie peut gérer les actualités" ON public.news_announcements;
 CREATE POLICY "Staff mairie peut gérer les actualités"
   ON public.news_announcements FOR ALL
   USING (public.has_role(ARRAY['moderateur', 'admin_mairie']));
 
 -- Policies: `municipal_projects`
+DROP POLICY IF EXISTS "Lecture publique des projets municipaux" ON public.municipal_projects;
 CREATE POLICY "Lecture publique des projets municipaux"
   ON public.municipal_projects FOR SELECT
   USING (true);
 
+DROP POLICY IF EXISTS "Admins gèrent les projets municipaux" ON public.municipal_projects;
 CREATE POLICY "Admins gèrent les projets municipaux"
   ON public.municipal_projects FOR ALL
   USING (public.has_role(ARRAY['admin_mairie']));
@@ -333,8 +352,17 @@ CREATE POLICY "Admins gèrent les projets municipaux"
 -- ==============================================================================
 
 -- Activer Realtime pour le suivi des dossiers et le mur Dioytou
-ALTER PUBLICATION supabase_realtime ADD TABLE public.civil_status_requests;
-ALTER PUBLICATION supabase_realtime ADD TABLE public.dioytou_posts;
+DO $$
+BEGIN
+  ALTER PUBLICATION supabase_realtime ADD TABLE public.civil_status_requests;
+EXCEPTION WHEN duplicate_object THEN NULL;
+END $$;
+
+DO $$
+BEGIN
+  ALTER PUBLICATION supabase_realtime ADD TABLE public.dioytou_posts;
+EXCEPTION WHEN duplicate_object THEN NULL;
+END $$;
 
 -- ==============================================================================
 -- 9. STORAGE BUCKETS & POLICIES
@@ -366,10 +394,12 @@ VALUES
 ON CONFLICT (id) DO NOTHING;
 
 -- Upload public des pièces justificatives (bucket privé : lecture réservée aux agents/admins)
+DROP POLICY IF EXISTS "Upload public CNI et justificatifs" ON storage.objects;
 CREATE POLICY "Upload public CNI et justificatifs"
   ON storage.objects FOR INSERT
   WITH CHECK (bucket_id = 'civil-status-attachments');
 
+DROP POLICY IF EXISTS "Lecture des justificatifs réservée aux agents et admins" ON storage.objects;
 CREATE POLICY "Lecture des justificatifs réservée aux agents et admins"
   ON storage.objects FOR SELECT
   USING (
@@ -378,19 +408,23 @@ CREATE POLICY "Lecture des justificatifs réservée aux agents et admins"
   );
 
 -- Dioytou images (public read + upload)
+DROP POLICY IF EXISTS "Upload public images Dioytou" ON storage.objects;
 CREATE POLICY "Upload public images Dioytou"
   ON storage.objects FOR INSERT
   WITH CHECK (bucket_id = 'dioytou-images');
 
+DROP POLICY IF EXISTS "Lecture publique images Dioytou" ON storage.objects;
 CREATE POLICY "Lecture publique images Dioytou"
   ON storage.objects FOR SELECT
   USING (bucket_id = 'dioytou-images');
 
 -- Documents municipaux (lecture publique, écriture admin)
+DROP POLICY IF EXISTS "Lecture publique documents municipaux" ON storage.objects;
 CREATE POLICY "Lecture publique documents municipaux"
   ON storage.objects FOR SELECT
   USING (bucket_id = 'municipal-documents');
 
+DROP POLICY IF EXISTS "Upload documents municipaux par admins" ON storage.objects;
 CREATE POLICY "Upload documents municipaux par admins"
   ON storage.objects FOR INSERT
   WITH CHECK (
