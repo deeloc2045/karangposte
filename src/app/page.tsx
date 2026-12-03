@@ -208,9 +208,12 @@ export default async function HomePage() {
                   height={480}
                   className="h-64 sm:h-72 w-full object-cover object-top"
                 />
-                <div className="bg-[#1E4D12] px-3 py-2 text-center text-white">
-                  <p className="text-xs font-bold text-[#FFD15C] truncate">
+                <div className="bg-[#1E4D12] px-3 py-2.5 text-center text-white space-y-0.5">
+                  <p className="text-xs font-bold text-[#FFD15C]">
                     {mayor.author}
+                  </p>
+                  <p className="text-[11px] text-emerald-100/90">
+                    {mayor.subtitle}
                   </p>
                 </div>
               </div>
@@ -231,10 +234,12 @@ export default async function HomePage() {
             <p className="text-slate-600 leading-relaxed">
               &laquo; {mayor.quote} &raquo;
             </p>
-            <div className="pt-2">
-              <p className="font-bold text-[#2F6F1E]">{mayor.author}</p>
-              <p className="text-xs text-slate-500">{mayor.subtitle}</p>
-            </div>
+            {!mayor.photo_url && (
+              <div className="pt-2">
+                <p className="font-bold text-[#2F6F1E]">{mayor.author}</p>
+                <p className="text-xs text-slate-500">{mayor.subtitle}</p>
+              </div>
+            )}
           </div>
 
           <div
