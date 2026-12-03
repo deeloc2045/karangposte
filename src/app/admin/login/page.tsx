@@ -26,16 +26,36 @@ export default function AdminLoginPage() {
       }
 
       const supabase = createClient();
-      const { error: authError } = await supabase.auth.signInWithPassword({
-        email: email.trim(),
-        password,
-      });
+      const { data: authData, error: authError } =
+        await supabase.auth.signInWithPassword({
+          email: email.trim(),
+          password,
+        });
 
-      if (authError) {
-        throw new Error("Identifiants invalides : " + authError.message);
+      if (authError || !authData.user) {
+        throw new Error(
+          "Identifiants invalides : " + (authError?.message || "Erreur")
+        );
       }
 
-      router.push("/admin");
+      const { data: profile } = await supabase
+        .from("profiles")
+        .select("role")
+        .eq("id", authData.user.id)
+        .single();
+
+      const params = new URLSearchParams(window.location.search);
+      const requestedRedirect = params.get("redirect");
+
+      if (profile?.role === "admin_mairie") {
+        router.push(
+          requestedRedirect && requestedRedirect.startsWith("/")
+            ? requestedRedirect
+            : "/portail-admin"
+        );
+      } else {
+        router.push("/admin");
+      }
       router.refresh();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Erreur de connexion.");

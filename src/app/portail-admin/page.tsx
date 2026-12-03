@@ -1,4 +1,5 @@
 import React from "react";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient, isServerSupabaseConfigured } from "@/lib/supabase/server";
 import { getSiteSettings } from "@/lib/data";
@@ -44,10 +45,16 @@ export default async function PortailAdminPage() {
           Accès réservé au Super Administrateur
         </h1>
         <p className="text-sm text-slate-600">
-          Le Portail Administration (CMS global du site) est réservé au rôle{" "}
-          <code>admin_mairie</code>. Les agents peuvent utiliser l&apos;Espace
-          Agent (<code>/admin</code>).
+          Le Portail Administration (CMS global du site) est réservé uniquement
+          au Super Administrateur (<code>admin_mairie</code>). Les agents
+          doivent utiliser l&apos;Espace Agent.
         </p>
+        <Link
+          href="/admin"
+          className="inline-flex items-center rounded-xl bg-[#2F6F1E] px-5 py-2.5 text-sm font-bold text-white hover:bg-[#1E4D12]"
+        >
+          Aller à l&apos;Espace Agent
+        </Link>
       </div>
     );
   }
