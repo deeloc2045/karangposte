@@ -1,8 +1,10 @@
 import { createClient, isServerSupabaseConfigured } from "@/lib/supabase/server";
+import { MUNICIPAL_COUNCIL, MUNICIPALITY_INFO } from "@/lib/constants";
 import type {
   DioytouPost,
   MunicipalProject,
   NewsAnnouncement,
+  SiteSettingsBundle,
 } from "@/types/database";
 
 const FALLBACK_NEWS: NewsAnnouncement[] = [
@@ -244,5 +246,68 @@ export async function getMunicipalProjects(): Promise<MunicipalProject[]> {
     return data as MunicipalProject[];
   } catch {
     return FALLBACK_PROJECTS;
+  }
+}
+
+export const DEFAULT_SITE_SETTINGS: SiteSettingsBundle = {
+  mayor_message: {
+    badge: "Mot du Maire",
+    title: "Une commune moderne, transparente et proche de ses citoyens",
+    quote:
+      "Chères citoyennes, chers citoyens de Karang Poste et de la diaspora, notre commune occupe une place singulière en tant que porte d'entrée méridionale du Sénégal et poumon économique de l'arrondissement de Toubacouta. Avec ce portail numérique, nous rapprochons l'administration de chaque foyer, simplifions l'accès à l'état civil et ouvrons un dialogue permanent grâce à l'espace citoyen Dioytou.",
+    author: "Le Maire et le Conseil Municipal",
+    subtitle: `${MUNICIPALITY_INFO.name} • ${MUNICIPALITY_INFO.arrondissement}`,
+  },
+  key_figures: [
+    { value: "15 000+", label: "Habitants & résidents" },
+    { value: "RN5", label: "Corridor Sénégal–Gambie" },
+    { value: "10+", label: "Quartiers & villages rattachés" },
+    { value: "24–48h", label: "Délai moyen d'état civil" },
+  ],
+  contact_info: {
+    phone: MUNICIPALITY_INFO.phone,
+    whatsapp: MUNICIPALITY_INFO.whatsapp,
+    email: MUNICIPALITY_INFO.email,
+    address: MUNICIPALITY_INFO.address,
+    hours: MUNICIPALITY_INFO.hours,
+  },
+  municipal_council: MUNICIPAL_COUNCIL,
+};
+
+export async function getSiteSettings(): Promise<SiteSettingsBundle> {
+  if (!isServerSupabaseConfigured()) {
+    return DEFAULT_SITE_SETTINGS;
+  }
+  try {
+    const supabase = await createClient();
+    const { data, error } = await supabase
+      .from("site_settings")
+      .select("key, value");
+
+    if (error || !data || data.length === 0) {
+      return DEFAULT_SITE_SETTINGS;
+    }
+
+    const map = new Map<string, unknown>();
+    for (const row of data as { key: string; value: unknown }[]) {
+      map.set(row.key, row.value);
+    }
+
+    return {
+      mayor_message:
+        (map.get("mayor_message") as SiteSettingsBundle["mayor_message"]) ??
+        DEFAULT_SITE_SETTINGS.mayor_message,
+      key_figures:
+        (map.get("key_figures") as SiteSettingsBundle["key_figures"]) ??
+        DEFAULT_SITE_SETTINGS.key_figures,
+      contact_info:
+        (map.get("contact_info") as SiteSettingsBundle["contact_info"]) ??
+        DEFAULT_SITE_SETTINGS.contact_info,
+      municipal_council:
+        (map.get("municipal_council") as SiteSettingsBundle["municipal_council"]) ??
+        DEFAULT_SITE_SETTINGS.municipal_council,
+    };
+  } catch {
+    return DEFAULT_SITE_SETTINGS;
   }
 }

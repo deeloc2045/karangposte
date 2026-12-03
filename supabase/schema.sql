@@ -555,3 +555,73 @@ ON CONFLICT DO NOTHING;
 UPDATE public.profiles
 SET role = 'admin_mairie', full_name = 'Super Admin Mairie'
 WHERE email = 'deeloc2045@gmail.com';
+
+-- ==============================================================================
+-- 11. TABLE `site_settings` (CMS Portail Administration : Mot du Maire, etc.)
+-- ==============================================================================
+
+CREATE TABLE IF NOT EXISTS public.site_settings (
+  key TEXT PRIMARY KEY,
+  value JSONB NOT NULL,
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT timezone('utc'::text, now())
+);
+
+DROP TRIGGER IF EXISTS set_site_settings_updated_at ON public.site_settings;
+CREATE TRIGGER set_site_settings_updated_at
+  BEFORE UPDATE ON public.site_settings
+  FOR EACH ROW EXECUTE FUNCTION public.handle_updated_at();
+
+ALTER TABLE public.site_settings ENABLE ROW LEVEL SECURITY;
+
+DROP POLICY IF EXISTS "Lecture publique des paramètres du site" ON public.site_settings;
+CREATE POLICY "Lecture publique des paramètres du site"
+  ON public.site_settings FOR SELECT
+  USING (true);
+
+DROP POLICY IF EXISTS "Admins gèrent les paramètres du site" ON public.site_settings;
+CREATE POLICY "Admins gèrent les paramètres du site"
+  ON public.site_settings FOR ALL
+  USING (public.has_role(ARRAY['admin_mairie']));
+
+INSERT INTO public.site_settings (key, value)
+VALUES
+  (
+    'mayor_message',
+    '{
+      "badge": "Mot du Maire",
+      "title": "Une commune moderne, transparente et proche de ses citoyens",
+      "quote": "Chères citoyennes, chers citoyens de Karang Poste et de la diaspora, notre commune occupe une place singulière en tant que porte d''entrée méridionale du Sénégal et poumon économique de l''arrondissement de Toubacouta. Avec ce portail numérique, nous rapprochons l''administration de chaque foyer, simplifions l''accès à l''état civil et ouvrons un dialogue permanent grâce à l''espace citoyen Dioytou.",
+      "author": "Le Maire et le Conseil Municipal",
+      "subtitle": "Commune de Karang Poste • Toubacouta"
+    }'::jsonb
+  ),
+  (
+    'key_figures',
+    '[
+      {"value": "15 000+", "label": "Habitants & résidents"},
+      {"value": "RN5", "label": "Corridor Sénégal–Gambie"},
+      {"value": "10+", "label": "Quartiers & villages rattachés"},
+      {"value": "24–48h", "label": "Délai moyen d''état civil"}
+    ]'::jsonb
+  ),
+  (
+    'contact_info',
+    '{
+      "phone": "+221 33 948 00 00",
+      "whatsapp": "+221 77 000 00 00",
+      "email": "contact@karangposte.sn",
+      "address": "Route Nationale 5 (RN5), Face à la Douane, Karang Poste, Fatick",
+      "hours": "Lundi – Vendredi : 08h00 – 13h30 & 14h30 – 17h00"
+    }'::jsonb
+  ),
+  (
+    'municipal_council',
+    '[
+      {"role": "Maire de la Commune", "name": "M. le Maire de Karang Poste", "commission": "Exécutif Municipal & Représentation"},
+      {"role": "1er Adjoint au Maire", "name": "Chargé des Finances & Coopération Transfrontalière", "commission": "Commission Finances, Budget & Planification"},
+      {"role": "2ème Adjoint au Maire", "name": "Chargé de l''État Civil & Affaires Sociales", "commission": "Commission État Civil, Santé & Action Sociale"},
+      {"role": "3ème Adjoint au Maire", "name": "Chargé de l''Urbanisme, Environnement & Salubrité", "commission": "Commission Aménagement, Voirie & Environnement"},
+      {"role": "Secrétaire Général", "name": "Administration Générale & Coordination des Services", "commission": "Direction Administrative"}
+    ]'::jsonb
+  )
+ON CONFLICT (key) DO NOTHING;

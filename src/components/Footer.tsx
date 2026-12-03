@@ -113,7 +113,7 @@ export function Footer() {
             <Link href="/contact" className="hover:text-white">
               Infos Pratiques
             </Link>
-            <Link href="/admin" className="hover:text-white">
+            <Link href="/portail-admin" className="hover:text-white">
               Portail Administration
             </Link>
           </div>

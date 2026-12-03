@@ -1,6 +1,9 @@
 import React from "react";
 import { MapPin, Phone, Mail, Clock, MessageCircle, AlertTriangle } from "lucide-react";
-import { EMERGENCY_NUMBERS, MUNICIPALITY_INFO } from "@/lib/constants";
+import { EMERGENCY_NUMBERS } from "@/lib/constants";
+import { getSiteSettings } from "@/lib/data";
+
+export const dynamic = "force-dynamic";
 
 export const metadata = {
   title: "Contact & Infos Pratiques",
@@ -8,8 +11,9 @@ export const metadata = {
     "Horaires d'ouverture, coordonnées téléphoniques, canal WhatsApp et localisation de la Mairie de Karang Poste.",
 };
 
-export default function ContactPage() {
-  const whatsappLink = `https://wa.me/${MUNICIPALITY_INFO.whatsapp.replace(/[^0-9]/g, "")}`;
+export default async function ContactPage() {
+  const { contact_info } = await getSiteSettings();
+  const whatsappLink = `https://wa.me/${contact_info.whatsapp.replace(/[^0-9]/g, "")}`;
 
   return (
     <div className="mx-auto max-w-7xl space-y-12 px-4 py-12 sm:px-6 lg:px-8">
@@ -40,7 +44,7 @@ export default function ContactPage() {
                 <MapPin className="mt-0.5 h-5 w-5 shrink-0 text-[#0B5D3B]" />
                 <div>
                   <p className="font-semibold text-slate-900">Adresse</p>
-                  <p>{MUNICIPALITY_INFO.address}</p>
+                  <p>{contact_info.address}</p>
                 </div>
               </div>
 
@@ -48,7 +52,7 @@ export default function ContactPage() {
                 <Clock className="mt-0.5 h-5 w-5 shrink-0 text-[#0B5D3B]" />
                 <div>
                   <p className="font-semibold text-slate-900">Horaires</p>
-                  <p>{MUNICIPALITY_INFO.hours}</p>
+                  <p>{contact_info.hours}</p>
                 </div>
               </div>
 
@@ -56,7 +60,7 @@ export default function ContactPage() {
                 <Phone className="mt-0.5 h-5 w-5 shrink-0 text-[#0B5D3B]" />
                 <div>
                   <p className="font-semibold text-slate-900">Téléphone</p>
-                  <p>{MUNICIPALITY_INFO.phone}</p>
+                  <p>{contact_info.phone}</p>
                 </div>
               </div>
 
@@ -64,7 +68,7 @@ export default function ContactPage() {
                 <Mail className="mt-0.5 h-5 w-5 shrink-0 text-[#0B5D3B]" />
                 <div>
                   <p className="font-semibold text-slate-900">Email officiel</p>
-                  <p>{MUNICIPALITY_INFO.email}</p>
+                  <p>{contact_info.email}</p>
                 </div>
               </div>
             </div>

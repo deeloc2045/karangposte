@@ -13,7 +13,8 @@ export async function updateSession(request: NextRequest) {
   // on laisse passer les routes publiques et on bloque /admin sauf /admin/login.
   if (!url || !anonKey) {
     if (
-      request.nextUrl.pathname.startsWith("/admin") &&
+      (request.nextUrl.pathname.startsWith("/admin") ||
+        request.nextUrl.pathname.startsWith("/portail-admin")) &&
       !request.nextUrl.pathname.startsWith("/admin/login")
     ) {
       const loginUrl = request.nextUrl.clone();
@@ -46,7 +47,9 @@ export async function updateSession(request: NextRequest) {
     data: { user },
   } = await supabase.auth.getUser();
 
-  const isAdminRoute = request.nextUrl.pathname.startsWith("/admin");
+  const isAdminRoute =
+    request.nextUrl.pathname.startsWith("/admin") ||
+    request.nextUrl.pathname.startsWith("/portail-admin");
   const isLoginRoute = request.nextUrl.pathname.startsWith("/admin/login");
 
   if (isAdminRoute && !isLoginRoute && !user) {

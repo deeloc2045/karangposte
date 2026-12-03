@@ -14,18 +14,21 @@ import {
   AlertCircle,
   Calendar,
 } from "lucide-react";
-import { getPublishedNews } from "@/lib/data";
+import { getPublishedNews, getSiteSettings } from "@/lib/data";
 import { Emblem } from "@/components/Emblem";
 import {
   EMERGENCY_NUMBERS,
-  MUNICIPALITY_INFO,
   NEWS_CATEGORY_META,
 } from "@/lib/constants";
 
 export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
-  const news = await getPublishedNews(3);
+  const [news, settings] = await Promise.all([
+    getPublishedNews(3),
+    getSiteSettings(),
+  ]);
+  const { mayor_message: mayor, key_figures: figures } = settings;
 
   return (
     <div className="space-y-16 pb-16">
@@ -196,59 +199,42 @@ export default async function HomePage() {
         <div className="grid gap-8 rounded-3xl border border-slate-200 bg-white p-8 shadow-sm lg:grid-cols-12 lg:p-10">
           <div className="space-y-4 lg:col-span-7">
             <span className="inline-block rounded-full bg-[#FF77CE]/20 px-3 py-1 text-xs font-bold uppercase tracking-wider text-[#B8287F]">
-              Mot du Maire
+              {mayor.badge}
             </span>
             <h2 className="text-2xl font-bold text-slate-900 sm:text-3xl">
-              Une commune moderne, transparente et proche de ses citoyens
+              {mayor.title}
             </h2>
             <p className="text-slate-600 leading-relaxed">
-              &laquo; Chères citoyennes, chers citoyens de Karang Poste et de la
-              diaspora, notre commune occupe une place singulière en tant que
-              porte d&apos;entrée méridionale du Sénégal et poumon économique de
-              l&apos;arrondissement de Toubacouta. Avec ce portail numérique, nous
-              rapprochons l&apos;administration de chaque foyer, simplifions
-              l&apos;accès à l&apos;état civil et ouvrons un dialogue permanent
-              grâce à l&apos;espace citoyen Dioytou. &raquo;
+              &laquo; {mayor.quote} &raquo;
             </p>
             <div className="pt-2">
-              <p className="font-bold text-[#0B5D3B]">
-                Le Maire et le Conseil Municipal
-              </p>
-              <p className="text-xs text-slate-500">
-                {MUNICIPALITY_INFO.name} • {MUNICIPALITY_INFO.arrondissement}
-              </p>
+              <p className="font-bold text-[#2F6F1E]">{mayor.author}</p>
+              <p className="text-xs text-slate-500">{mayor.subtitle}</p>
             </div>
           </div>
 
           <div className="grid grid-cols-2 gap-4 lg:col-span-5">
-            <div className="rounded-2xl bg-[#F8FAFC] p-5 border border-slate-100">
-              <Users className="h-6 w-6 text-[#0B5D3B] mb-2" />
-              <p className="text-2xl font-extrabold text-slate-900">15 000+</p>
-              <p className="text-xs font-medium text-slate-600">
-                Habitants & résidents
-              </p>
-            </div>
-            <div className="rounded-2xl bg-[#F8FAFC] p-5 border border-slate-100">
-              <MapPin className="h-6 w-6 text-[#EAB308] mb-2" />
-              <p className="text-2xl font-extrabold text-slate-900">RN5</p>
-              <p className="text-xs font-medium text-slate-600">
-                Corridor Sénégal–Gambie
-              </p>
-            </div>
-            <div className="rounded-2xl bg-[#F8FAFC] p-5 border border-slate-100">
-              <Landmark className="h-6 w-6 text-[#0B5D3B] mb-2" />
-              <p className="text-2xl font-extrabold text-slate-900">10+</p>
-              <p className="text-xs font-medium text-slate-600">
-                Quartiers & villages rattachés
-              </p>
-            </div>
-            <div className="rounded-2xl bg-[#F8FAFC] p-5 border border-slate-100">
-              <Clock className="h-6 w-6 text-[#0B5D3B] mb-2" />
-              <p className="text-2xl font-extrabold text-slate-900">24–48h</p>
-              <p className="text-xs font-medium text-slate-600">
-                Délai moyen d&apos;état civil
-              </p>
-            </div>
+            {figures.map((fig, idx) => {
+              const Icon = [Users, MapPin, Landmark, Clock][idx % 4];
+              return (
+                <div
+                  key={`${fig.label}-${idx}`}
+                  className="rounded-2xl bg-[#F8FAFC] p-5 border border-slate-100"
+                >
+                  <Icon
+                    className={`h-6 w-6 mb-2 ${
+                      idx === 1 ? "text-[#EAB308]" : "text-[#2F6F1E]"
+                    }`}
+                  />
+                  <p className="text-2xl font-extrabold text-slate-900">
+                    {fig.value}
+                  </p>
+                  <p className="text-xs font-medium text-slate-600">
+                    {fig.label}
+                  </p>
+                </div>
+              );
+            })}
           </div>
         </div>
       </section>

@@ -1,6 +1,9 @@
 import React from "react";
 import { MapPin, Anchor, ShoppingBag, Compass, Users, Building2 } from "lucide-react";
-import { MUNICIPAL_COUNCIL, QUARTIERS_KARANG } from "@/lib/constants";
+import { QUARTIERS_KARANG } from "@/lib/constants";
+import { getSiteSettings } from "@/lib/data";
+
+export const dynamic = "force-dynamic";
 
 export const metadata = {
   title: "La Commune & Le Conseil Municipal",
@@ -8,7 +11,8 @@ export const metadata = {
     "Découvrez l'histoire, l'économie transfrontalière, l'organigramme municipal et les quartiers de Karang Poste.",
 };
 
-export default function CommunePage() {
+export default async function CommunePage() {
+  const { municipal_council } = await getSiteSettings();
   return (
     <div className="mx-auto max-w-7xl space-y-14 px-4 py-12 sm:px-6 lg:px-8">
       {/* En-tête */}
@@ -82,7 +86,7 @@ export default function CommunePage() {
         </div>
 
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-          {MUNICIPAL_COUNCIL.map((member) => (
+          {municipal_council.map((member) => (
             <div
               key={member.role}
               className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"

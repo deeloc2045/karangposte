@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   FileText,
@@ -217,14 +218,24 @@ export function AdminDashboardClient({
           </div>
         </div>
 
-        <button
-          type="button"
-          onClick={handleLogout}
-          className="inline-flex items-center gap-2 rounded-xl border border-slate-200 px-4 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50"
-        >
-          <LogOut className="h-4 w-4" />
-          Déconnexion
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          {profile.role === "admin_mairie" && (
+            <Link
+              href="/portail-admin"
+              className="inline-flex items-center gap-2 rounded-xl bg-[#2F6F1E] px-4 py-2 text-xs font-bold text-white hover:bg-[#1E4D12]"
+            >
+              Portail Administration (CMS)
+            </Link>
+          )}
+          <button
+            type="button"
+            onClick={handleLogout}
+            className="inline-flex items-center gap-2 rounded-xl border border-slate-200 px-4 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50"
+          >
+            <LogOut className="h-4 w-4" />
+            Déconnexion
+          </button>
+        </div>
       </div>
 
       {/* Onglets */}

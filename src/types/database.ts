@@ -119,3 +119,37 @@ export interface MunicipalProject {
   created_at: string;
   updated_at: string;
 }
+
+export interface MayorMessageSettings {
+  badge: string;
+  title: string;
+  quote: string;
+  author: string;
+  subtitle: string;
+}
+
+export interface KeyFigureItem {
+  label: string;
+  value: string;
+}
+
+export interface ContactInfoSettings {
+  phone: string;
+  whatsapp: string;
+  email: string;
+  address: string;
+  hours: string;
+}
+
+export interface CouncilMember {
+  role: string;
+  name: string;
+  commission: string;
+}
+
+export interface SiteSettingsBundle {
+  mayor_message: MayorMessageSettings;
+  key_figures: KeyFigureItem[];
+  contact_info: ContactInfoSettings;
+  municipal_council: CouncilMember[];
+}
