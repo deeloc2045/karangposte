@@ -25,6 +25,7 @@ import {
   Upload,
 } from "lucide-react";
 import { Emblem } from "@/components/Emblem";
+import { PortraitCropModal } from "@/components/admin/PortraitCropModal";
 import { createClient } from "@/lib/supabase/client";
 import { NEWS_CATEGORY_META } from "@/lib/constants";
 import type {
@@ -74,6 +75,7 @@ export function PortailAdminClient({
   const [mayor, setMayor] = useState(initialSettings.mayor_message);
   const [figures, setFigures] = useState(initialSettings.key_figures);
   const [uploadingPhoto, setUploadingPhoto] = useState(false);
+  const [cropImageSrc, setCropImageSrc] = useState<string | null>(null);
 
   // 2. Projets
   const [projects, setProjects] = useState<MunicipalProject[]>(initialProjects);
@@ -615,7 +617,16 @@ export function PortailAdminClient({
                         className="hidden"
                         onChange={(e) => {
                           const f = e.target.files?.[0];
-                          if (f) handleMayorPhotoUpload(f);
+                          if (f) {
+                            const reader = new FileReader();
+                            reader.onload = () => {
+                              if (typeof reader.result === "string") {
+                                setCropImageSrc(reader.result);
+                              }
+                            };
+                            reader.readAsDataURL(f);
+                            e.target.value = "";
+                          }
                         }}
                       />
                     </label>
@@ -1308,6 +1319,16 @@ export function PortailAdminClient({
           )}
         </div>
       </div>
+      {cropImageSrc && (
+        <PortraitCropModal
+          imageSrc={cropImageSrc}
+          onCancel={() => setCropImageSrc(null)}
+          onConfirm={(croppedFile) => {
+            setCropImageSrc(null);
+            handleMayorPhotoUpload(croppedFile);
+          }}
+        />
+      )}
     </div>
   );
 }
