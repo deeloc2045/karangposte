@@ -1,11 +1,14 @@
 @import "tailwindcss";
 
 @theme {
-  --color-primary: #0B5D3B;
-  --color-primary-dark: #07422A;
-  --color-primary-light: #107A4E;
-  --color-secondary: #EAB308;
-  --color-secondary-dark: #CA8A04;
+  /* Palette harmonisée avec le logo officiel de la Commune de Karang Poste */
+  --color-primary: #2F6F1E;
+  --color-primary-dark: #1E4D12;
+  --color-primary-light: #438F2D;
+  --color-secondary: #FFD15C;
+  --color-secondary-dark: #EAB308;
+  --color-magenta: #D9469F;
+  --color-magenta-light: #FF77CE;
   --color-danger: #DC2626;
   --color-surface: #FFFFFF;
   --color-background: #F8FAFC;

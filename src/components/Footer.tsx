@@ -6,7 +6,7 @@ import { MUNICIPALITY_INFO, EMERGENCY_NUMBERS } from "@/lib/constants";
 
 export function Footer() {
   return (
-    <footer className="border-t border-slate-200 bg-[#07422A] text-slate-100">
+    <footer className="border-t-4 border-[#FF77CE] bg-[#1E4D12] text-slate-100">
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
         <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-4">
           {/* Identité */}

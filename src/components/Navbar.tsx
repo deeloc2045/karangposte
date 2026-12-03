@@ -23,7 +23,7 @@ export function Navbar() {
   return (
     <header className="sticky top-0 z-50 border-b border-slate-200 bg-white/95 backdrop-blur">
       {/* Bandeau officiel République du Sénégal */}
-      <div className="bg-[#07422A] text-white text-xs">
+      <div className="bg-[#1E4D12] text-white text-xs border-b-2 border-[#FF77CE]/60">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-4 py-1.5 sm:px-6 lg:px-8">
           <div className="flex items-center gap-2">
             <span className="inline-flex h-2.5 w-6 overflow-hidden rounded-sm border border-white/20">
@@ -60,7 +60,7 @@ export function Navbar() {
         <Link href="/" className="flex items-center gap-3 group">
           <Emblem className="h-11 w-11 shrink-0 transition-transform group-hover:scale-105" />
           <div>
-            <p className="text-base font-bold leading-tight text-[#0B5D3B] sm:text-lg">
+            <p className="text-base font-bold leading-tight text-[#2F6F1E] sm:text-lg">
               Mairie de Karang Poste
             </p>
             <p className="text-xs font-medium text-slate-500">
@@ -82,8 +82,8 @@ export function Navbar() {
                 href={link.href}
                 className={`rounded-lg px-3 py-2 text-sm font-semibold transition-colors ${
                   isActive
-                    ? "bg-[#0B5D3B]/10 text-[#0B5D3B]"
-                    : "text-slate-700 hover:bg-slate-100 hover:text-[#0B5D3B]"
+                    ? "bg-[#2F6F1E]/10 text-[#2F6F1E]"
+                    : "text-slate-700 hover:bg-slate-100 hover:text-[#2F6F1E]"
                 }`}
               >
                 {link.label}
@@ -96,16 +96,16 @@ export function Navbar() {
         <div className="hidden lg:flex items-center gap-2">
           <Link
             href="/etat-civil#suivi"
-            className="inline-flex items-center gap-1.5 rounded-lg border border-[#0B5D3B] px-3 py-2 text-xs font-semibold text-[#0B5D3B] hover:bg-[#0B5D3B]/5 transition-colors"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-[#2F6F1E] px-3 py-2 text-xs font-semibold text-[#2F6F1E] hover:bg-[#2F6F1E]/5 transition-colors"
           >
             <FileText className="h-3.5 w-3.5" />
             Suivre un dossier
           </Link>
           <Link
             href="/dioytou"
-            className="inline-flex items-center gap-1.5 rounded-lg bg-[#0B5D3B] px-3.5 py-2 text-xs font-semibold text-white shadow-sm hover:bg-[#07422A] transition-colors"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-[#2F6F1E] px-3.5 py-2 text-xs font-semibold text-white shadow-sm hover:bg-[#1E4D12] transition-colors"
           >
-            <MessageSquare className="h-3.5 w-3.5 text-[#EAB308]" />
+            <MessageSquare className="h-3.5 w-3.5 text-[#FFD15C]" />
             Dioytou
           </Link>
         </div>

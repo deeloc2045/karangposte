@@ -29,26 +29,26 @@ export default async function HomePage() {
   return (
     <div className="space-y-16 pb-16">
       {/* HERO SECTION */}
-      <section className="relative overflow-hidden bg-gradient-to-br from-[#07422A] via-[#0B5D3B] to-[#0E7449] text-white">
+      <section className="relative overflow-hidden bg-gradient-to-br from-[#1E4D12] via-[#2F6F1E] to-[#3B8226] text-white">
         <div
-          className="absolute inset-0 opacity-10"
+          className="absolute inset-0 opacity-15"
           style={{
             backgroundImage:
-              "radial-gradient(circle at 20% 20%, #EAB308 1px, transparent 1px), radial-gradient(circle at 80% 70%, #FFFFFF 1px, transparent 1px)",
+              "radial-gradient(circle at 20% 20%, #FFD15C 1.2px, transparent 1.2px), radial-gradient(circle at 80% 70%, #FF77CE 1.2px, transparent 1.2px)",
             backgroundSize: "36px 36px",
           }}
         />
         <div className="relative mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-24 lg:px-8">
           <div className="grid items-center gap-12 lg:grid-cols-12">
             <div className="space-y-6 lg:col-span-7">
-              <div className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3.5 py-1.5 text-xs font-semibold tracking-wide text-[#EAB308] backdrop-blur">
-                <MapPin className="h-3.5 w-3.5" />
+              <div className="inline-flex items-center gap-2 rounded-full border border-[#FF77CE]/40 bg-white/10 px-3.5 py-1.5 text-xs font-semibold tracking-wide text-[#FFD15C] backdrop-blur">
+                <MapPin className="h-3.5 w-3.5 text-[#FF77CE]" />
                 Portail Officiel • Région de Fatick • Sénégal
               </div>
 
               <h1 className="text-3xl font-extrabold tracking-tight sm:text-5xl lg:leading-[1.12]">
                 Bienvenue à la{" "}
-                <span className="text-[#EAB308]">Mairie de Karang Poste</span>
+                <span className="text-[#FFD15C]">Mairie de Karang Poste</span>
               </h1>
 
               <p className="max-w-2xl text-base leading-relaxed text-emerald-50/90 sm:text-lg">
@@ -61,7 +61,7 @@ export default async function HomePage() {
               <div className="flex flex-wrap gap-3 pt-2">
                 <Link
                   href="/etat-civil"
-                  className="inline-flex items-center gap-2 rounded-xl bg-[#EAB308] px-5 py-3 text-sm font-bold text-[#07422A] shadow-lg shadow-black/15 hover:bg-yellow-400 transition-colors"
+                  className="inline-flex items-center gap-2 rounded-xl bg-[#FFD15C] px-5 py-3 text-sm font-bold text-[#1E4D12] shadow-lg shadow-black/15 hover:bg-amber-300 transition-colors"
                 >
                   <FileText className="h-4 w-4" />
                   Demander un acte en ligne
@@ -191,7 +191,7 @@ export default async function HomePage() {
       <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="grid gap-8 rounded-3xl border border-slate-200 bg-white p-8 shadow-sm lg:grid-cols-12 lg:p-10">
           <div className="space-y-4 lg:col-span-7">
-            <span className="inline-block rounded-full bg-[#0B5D3B]/10 px-3 py-1 text-xs font-bold uppercase tracking-wider text-[#0B5D3B]">
+            <span className="inline-block rounded-full bg-[#FF77CE]/20 px-3 py-1 text-xs font-bold uppercase tracking-wider text-[#B8287F]">
               Mot du Maire
             </span>
             <h2 className="text-2xl font-bold text-slate-900 sm:text-3xl">
