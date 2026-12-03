@@ -197,8 +197,31 @@ export default async function HomePage() {
 
       {/* MOT DU MAIRE & CHIFFRES CLÉS */}
       <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="grid gap-8 rounded-3xl border border-slate-200 bg-white p-8 shadow-sm lg:grid-cols-12 lg:p-10">
-          <div className="space-y-4 lg:col-span-7">
+        <div className="grid items-center gap-8 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm lg:grid-cols-12 lg:p-10">
+          {mayor.photo_url && (
+            <div className="lg:col-span-3 flex flex-col items-center">
+              <div className="relative w-56 sm:w-64 lg:w-full overflow-hidden rounded-2xl border-4 border-[#FFD15C] shadow-xl bg-slate-100">
+                <Image
+                  src={mayor.photo_url}
+                  alt={mayor.author}
+                  width={420}
+                  height={480}
+                  className="h-64 sm:h-72 w-full object-cover object-top"
+                />
+                <div className="bg-[#1E4D12] px-3 py-2 text-center text-white">
+                  <p className="text-xs font-bold text-[#FFD15C] truncate">
+                    {mayor.author}
+                  </p>
+                </div>
+              </div>
+            </div>
+          )}
+
+          <div
+            className={`space-y-4 ${
+              mayor.photo_url ? "lg:col-span-5" : "lg:col-span-7"
+            }`}
+          >
             <span className="inline-block rounded-full bg-[#FF77CE]/20 px-3 py-1 text-xs font-bold uppercase tracking-wider text-[#B8287F]">
               {mayor.badge}
             </span>
@@ -208,24 +231,17 @@ export default async function HomePage() {
             <p className="text-slate-600 leading-relaxed">
               &laquo; {mayor.quote} &raquo;
             </p>
-            <div className="flex items-center gap-4 pt-2">
-              {mayor.photo_url && (
-                <Image
-                  src={mayor.photo_url}
-                  alt={mayor.author}
-                  width={72}
-                  height={72}
-                  className="h-18 w-18 shrink-0 rounded-2xl object-cover border-2 border-[#FFD15C] shadow-sm"
-                />
-              )}
-              <div>
-                <p className="font-bold text-[#2F6F1E]">{mayor.author}</p>
-                <p className="text-xs text-slate-500">{mayor.subtitle}</p>
-              </div>
+            <div className="pt-2">
+              <p className="font-bold text-[#2F6F1E]">{mayor.author}</p>
+              <p className="text-xs text-slate-500">{mayor.subtitle}</p>
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-4 lg:col-span-5">
+          <div
+            className={`grid grid-cols-2 gap-4 ${
+              mayor.photo_url ? "lg:col-span-4" : "lg:col-span-5"
+            }`}
+          >
             {figures.map((fig, idx) => {
               const Icon = [Users, MapPin, Landmark, Clock][idx % 4];
               return (
