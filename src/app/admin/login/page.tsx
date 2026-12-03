@@ -57,8 +57,8 @@ export default function AdminLoginPage() {
             Back-Office Mairie de Karang Poste
           </h1>
           <p className="text-xs text-slate-500">
-            Connectez-vous avec votre compte agent d&apos;état civil,
-            modérateur ou administrateur.
+            Connectez-vous avec votre email activé par l&apos;administrateur et
+            votre code d&apos;accès.
           </p>
         </div>
 
@@ -86,7 +86,7 @@ export default function AdminLoginPage() {
 
           <div>
             <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
-              Mot de passe
+              Code d&apos;accès / Mot de passe
             </label>
             <input
               type="password"

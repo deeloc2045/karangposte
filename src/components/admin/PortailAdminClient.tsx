@@ -18,6 +18,9 @@ import {
   AlertCircle,
   LogOut,
   ArrowLeft,
+  KeyRound,
+  Copy,
+  Check,
 } from "lucide-react";
 import { Emblem } from "@/components/Emblem";
 import { createClient } from "@/lib/supabase/client";
@@ -100,8 +103,16 @@ export function PortailAdminClient({
   // 5. Coordonnées
   const [contact, setContact] = useState(initialSettings.contact_info);
 
-  // 6. Utilisateurs & Rôles
+  // 6. Utilisateurs & Rôles (Activation Agent + Code généré)
   const [profiles, setProfiles] = useState<Profile[]>(initialProfiles);
+  const [agentEmail, setAgentEmail] = useState("");
+  const [agentName, setAgentName] = useState("");
+  const [agentRole, setAgentRole] = useState<UserRole>("agent_etat_civil");
+  const [generatedAccess, setGeneratedAccess] = useState<{
+    email: string;
+    code: string;
+  } | null>(null);
+  const [copiedCode, setCopiedCode] = useState(false);
 
   function notify(type: "ok" | "err", msg: string) {
     setToast({ type, msg });
@@ -261,6 +272,75 @@ export function PortailAdminClient({
     if (!error) {
       setNewsList((prev) => prev.filter((n) => n.id !== id));
       notify("ok", "Actualité supprimée.");
+    }
+  }
+
+  async function handleActivateAgent(e: React.FormEvent) {
+    e.preventDefault();
+    setSaving(true);
+    setGeneratedAccess(null);
+    try {
+      const res = await fetch("/api/admin/agents", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email: agentEmail,
+          full_name: agentName,
+          role: agentRole,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Activation impossible");
+
+      setGeneratedAccess({
+        email: data.profile.email,
+        code: data.accessCode,
+      });
+      setProfiles((prev) => {
+        const exists = prev.some((p) => p.id === data.profile.id);
+        return exists
+          ? prev.map((p) => (p.id === data.profile.id ? data.profile : p))
+          : [data.profile, ...prev];
+      });
+      setAgentEmail("");
+      setAgentName("");
+      notify("ok", "Compte agent activé et code généré !");
+    } catch (err) {
+      notify(
+        "err",
+        err instanceof Error ? err.message : "Erreur activation agent."
+      );
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function handleRegenerateCode(u: Profile) {
+    setSaving(true);
+    try {
+      const res = await fetch("/api/admin/agents", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email: u.email,
+          full_name: u.full_name,
+          role: u.role === "citoyen" ? "agent_etat_civil" : u.role,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Erreur régénération");
+      setGeneratedAccess({
+        email: data.profile.email,
+        code: data.accessCode,
+      });
+      setProfiles((prev) =>
+        prev.map((p) => (p.id === data.profile.id ? data.profile : p))
+      );
+      notify("ok", `Nouveau code généré pour ${u.email}`);
+    } catch (err) {
+      notify("err", err instanceof Error ? err.message : "Erreur.");
+    } finally {
+      setSaving(false);
     }
   }
 
@@ -994,16 +1074,103 @@ export function PortailAdminClient({
 
           {/* 6. AGENTS & RÔLES */}
           {tab === "users" && (
-            <div className="space-y-4">
+            <div className="space-y-6">
               <div>
                 <h2 className="text-lg font-bold text-slate-900">
-                  Gestion des Comptes & Rôles Municipaux
+                  Activation des Agents & Codes d&apos;Accès
                 </h2>
                 <p className="text-xs text-slate-500">
-                  Attribuez les rôles d&apos;accès à l&apos;Espace Agent ou au
-                  Portail Administration.
+                  Seul l&apos;administrateur peut activer un email agent. Un
+                  code d&apos;accès unique (mot de passe) est généré
+                  automatiquement pour sa connexion à l&apos;Espace Agent.
                 </p>
               </div>
+
+              <form
+                onSubmit={handleActivateAgent}
+                className="rounded-xl border border-slate-200 bg-[#F8FAFC] p-4 space-y-3"
+              >
+                <p className="text-xs font-bold uppercase text-[#2F6F1E] flex items-center gap-1.5">
+                  <KeyRound className="h-4 w-4" />
+                  Activer un nouvel agent et générer son code
+                </p>
+                <div className="grid gap-3 sm:grid-cols-3">
+                  <input
+                    type="email"
+                    required
+                    value={agentEmail}
+                    onChange={(e) => setAgentEmail(e.target.value)}
+                    placeholder="Email de l'agent *"
+                    className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm"
+                  />
+                  <input
+                    type="text"
+                    value={agentName}
+                    onChange={(e) => setAgentName(e.target.value)}
+                    placeholder="Nom complet"
+                    className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm"
+                  />
+                  <select
+                    value={agentRole}
+                    onChange={(e) => setAgentRole(e.target.value as UserRole)}
+                    className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-semibold"
+                  >
+                    <option value="agent_etat_civil">
+                      Agent d&apos;État Civil
+                    </option>
+                    <option value="moderateur">Modérateur Dioytou</option>
+                    <option value="admin_mairie">Super Admin</option>
+                  </select>
+                </div>
+                <button
+                  type="submit"
+                  disabled={saving}
+                  className="inline-flex items-center gap-2 rounded-xl bg-[#2F6F1E] px-4 py-2 text-xs font-bold text-white hover:bg-[#1E4D12]"
+                >
+                  {saving ? (
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                  ) : (
+                    <KeyRound className="h-4 w-4 text-[#FFD15C]" />
+                  )}
+                  Activer l&apos;email & Générer le code
+                </button>
+              </form>
+
+              {generatedAccess && (
+                <div className="rounded-2xl border-2 border-[#2F6F1E] bg-emerald-50 p-5 space-y-2">
+                  <p className="text-xs font-bold uppercase text-[#2F6F1E]">
+                    Code d&apos;accès généré (à transmettre à l&apos;agent)
+                  </p>
+                  <p className="text-sm text-slate-700">
+                    Email : <strong>{generatedAccess.email}</strong>
+                  </p>
+                  <div className="flex flex-wrap items-center gap-3">
+                    <code className="rounded-xl bg-white px-4 py-2 text-lg font-extrabold tracking-widest text-[#1E4D12] border border-emerald-200">
+                      {generatedAccess.code}
+                    </code>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        navigator.clipboard.writeText(generatedAccess.code);
+                        setCopiedCode(true);
+                        setTimeout(() => setCopiedCode(false), 2000);
+                      }}
+                      className="inline-flex items-center gap-1.5 rounded-xl bg-[#2F6F1E] px-3 py-2 text-xs font-bold text-white"
+                    >
+                      {copiedCode ? (
+                        <>
+                          <Check className="h-3.5 w-3.5" /> Copié
+                        </>
+                      ) : (
+                        <>
+                          <Copy className="h-3.5 w-3.5" /> Copier le code
+                        </>
+                      )}
+                    </button>
+                  </div>
+                </div>
+              )}
+
               <div className="divide-y divide-slate-100 rounded-xl border border-slate-200">
                 {profiles.map((u) => (
                   <div
@@ -1016,23 +1183,36 @@ export function PortailAdminClient({
                       </p>
                       <p className="text-xs text-slate-500">{u.email}</p>
                     </div>
-                    <select
-                      value={u.role}
-                      disabled={saving || u.id === profile.id}
-                      onChange={(e) =>
-                        handleRoleChange(u.id, e.target.value as UserRole)
-                      }
-                      className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-800"
-                    >
-                      <option value="citoyen">Citoyen</option>
-                      <option value="agent_etat_civil">
-                        Agent d&apos;État Civil
-                      </option>
-                      <option value="moderateur">Modérateur Dioytou</option>
-                      <option value="admin_mairie">
-                        Super Admin (admin_mairie)
-                      </option>
-                    </select>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <select
+                        value={u.role}
+                        disabled={saving || u.id === profile.id}
+                        onChange={(e) =>
+                          handleRoleChange(u.id, e.target.value as UserRole)
+                        }
+                        className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-800"
+                      >
+                        <option value="citoyen">Désactivé (Citoyen)</option>
+                        <option value="agent_etat_civil">
+                          Agent d&apos;État Civil
+                        </option>
+                        <option value="moderateur">Modérateur Dioytou</option>
+                        <option value="admin_mairie">
+                          Super Admin (admin_mairie)
+                        </option>
+                      </select>
+                      {u.id !== profile.id && u.email && (
+                        <button
+                          type="button"
+                          disabled={saving}
+                          onClick={() => handleRegenerateCode(u)}
+                          className="inline-flex items-center gap-1 rounded-xl border border-[#2F6F1E]/30 bg-[#2F6F1E]/5 px-3 py-2 text-xs font-bold text-[#2F6F1E] hover:bg-[#2F6F1E]/15"
+                        >
+                          <KeyRound className="h-3.5 w-3.5" />
+                          Régénérer code
+                        </button>
+                      )}
+                    </div>
                   </div>
                 ))}
               </div>
