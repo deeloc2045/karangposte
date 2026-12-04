@@ -110,7 +110,7 @@ export default async function HomePage() {
                   {EMERGENCY_NUMBERS.map((item) => (
                     <div
                       key={item.label}
-                      className="flex items-center justify-between gap-3 rounded-xl bg-black/20 px-4 py-3"
+                      className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-black/20 px-4 py-3"
                     >
                       <div>
                         <p className="text-xs font-semibold text-white">

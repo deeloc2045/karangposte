@@ -193,7 +193,7 @@ export function DioytouClient({ initialPosts }: Props) {
     <div className="grid gap-10 lg:grid-cols-12">
       {/* FORMULAIRE DE CONTRIBUTION */}
       <div className="lg:col-span-5">
-        <div className="sticky top-24 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm space-y-5">
+        <div className="lg:sticky lg:top-24 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm space-y-5">
           <div className="flex items-center gap-2">
             <MessageSquarePlus className="h-5 w-5 text-[#0B5D3B]" />
             <h2 className="text-lg font-bold text-slate-900">
