@@ -101,6 +101,16 @@ export function Footer() {
                 <Clock className="mt-0.5 h-4 w-4 shrink-0 text-[#EAB308]" />
                 <span>{MUNICIPALITY_INFO.hours}</span>
               </li>
+              <li>
+                <a
+                  href="https://www.facebook.com/mairiekarangposte/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 rounded-lg bg-white/10 px-3 py-1.5 text-xs font-bold text-[#FFD15C] hover:bg-white/20 transition-colors"
+                >
+                  Page Facebook Officielle &rarr;
+                </a>
+              </li>
             </ul>
           </div>
         </div>

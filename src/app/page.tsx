@@ -14,6 +14,8 @@ import {
   Megaphone,
   AlertCircle,
   Calendar,
+  ExternalLink,
+  Share2,
 } from "lucide-react";
 import { getPublishedNews, getSiteSettings } from "@/lib/data";
 import { Emblem } from "@/components/Emblem";
@@ -333,6 +335,59 @@ export default async function HomePage() {
               </article>
             );
           })}
+        </div>
+      </section>
+
+      {/* ACTIVITÉS DU MAIRE & PAGE FACEBOOK OFFICIELLE */}
+      <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="grid items-center gap-8 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm lg:grid-cols-12 lg:p-10">
+          <div className="space-y-4 lg:col-span-6">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-blue-50 px-3 py-1 text-xs font-bold uppercase tracking-wider text-blue-700">
+              <Share2 className="h-3.5 w-3.5" />
+              En direct de Facebook
+            </span>
+            <h2 className="text-2xl font-bold text-slate-900 sm:text-3xl">
+              Activités du Maire &amp; Fil Officiel
+            </h2>
+            <p className="text-sm leading-relaxed text-slate-600 sm:text-base">
+              Suivez au quotidien les visites de terrain, audiences, inaugurations
+              d&apos;infrastructures et communiqués en direct sur la page
+              Facebook officielle de la Mairie de Karang Poste.
+            </p>
+            <div className="pt-2 flex flex-wrap gap-3">
+              <a
+                href="https://www.facebook.com/mairiekarangposte/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 rounded-xl bg-[#1877F2] px-5 py-3 text-sm font-bold text-white shadow-sm hover:bg-blue-700 transition-colors"
+              >
+                Voir la page Facebook officielle
+                <ExternalLink className="h-4 w-4" />
+              </a>
+            </div>
+            <p className="text-[11px] text-slate-400">
+              Astuce : si l&apos;aperçu ci-contre est masqué par un bloqueur de
+              contenu (ex: Brave Shields), utilisez le bouton ci-dessus pour
+              accéder directement aux publications.
+            </p>
+          </div>
+
+          <div className="lg:col-span-6 flex justify-center">
+            <div className="w-full max-w-[500px] overflow-hidden rounded-2xl border border-slate-200 bg-[#F8FAFC] shadow-inner">
+              <iframe
+                title="Publications Facebook officielles — Mairie de Karang Poste"
+                src="https://www.facebook.com/plugins/page.php?href=https%3A%2F%2Fwww.facebook.com%2Fmairiekarangposte%2F&tabs=timeline&width=500&height=520&small_header=false&adapt_container_width=true&hide_cover=false&show_facepile=true"
+                width="500"
+                height="520"
+                style={{ border: "none", overflow: "hidden" }}
+                className="w-full"
+                scrolling="no"
+                frameBorder="0"
+                allowFullScreen
+                allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share"
+              />
+            </div>
+          </div>
         </div>
       </section>
     </div>
