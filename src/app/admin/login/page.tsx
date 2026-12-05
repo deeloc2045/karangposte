@@ -1,13 +1,11 @@
 "use client";
 
 import React, { useState } from "react";
-import { useRouter } from "next/navigation";
 import { ShieldCheck, Loader2, AlertCircle } from "lucide-react";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
 import { Emblem } from "@/components/Emblem";
 
 export default function AdminLoginPage() {
-  const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
@@ -47,19 +45,17 @@ export default function AdminLoginPage() {
       const params = new URLSearchParams(window.location.search);
       const requestedRedirect = params.get("redirect");
 
-      if (profile?.role === "admin_mairie") {
-        router.push(
-          requestedRedirect && requestedRedirect.startsWith("/")
+      const target =
+        profile?.role === "admin_mairie"
+          ? requestedRedirect && requestedRedirect.startsWith("/")
             ? requestedRedirect
             : "/portail-admin"
-        );
-      } else {
-        router.push("/admin");
-      }
-      router.refresh();
+          : "/admin";
+
+      // Navigation complète pour envoyer immédiatement les cookies de session au middleware
+      window.location.assign(target);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Erreur de connexion.");
-    } finally {
       setLoading(false);
     }
   }
